@@ -105,6 +105,14 @@ order execution only.
 5. **Rebuild** — one horizon; three coupled models (price / position /
    entry-exit); LightGBM local; non-obvious features — **next**
 
+## Pine export (side consumption)
+
+TradingView cannot host HGB. `pm.export.pine_side` fits a multinomial logistic
+twin of the first-barrier side head (optionally distilled from HGB), bakes
+`mean/scale/coef/intercept` into [`pine/side_probability.pine`](pine/side_probability.pine)
+(`//@version=6`). Plots `P(up|down|none)`, `P(move)`, `edge`, plus threshold
+gates. Feature matrix = `DEFAULT_STATE_IDS` (43). Not a live OMS path.
+
 ## Explicitly out of scope
 
 - Quanqora fill contracts, passports, live wiring (in this repo)

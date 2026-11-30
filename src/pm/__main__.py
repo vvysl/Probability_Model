@@ -1,4 +1,4 @@
-"""CLI: python -m pm train --config configs/default.yaml"""
+"""CLI: python -m pm train|export-pine --config configs/default.yaml"""
 
 from __future__ import annotations
 
@@ -25,6 +25,34 @@ def main(argv: list[str] | None = None) -> None:
         type=Path,
         default=None,
         help="Artifacts directory (default: config.artifacts_dir or artifacts/run)",
+    )
+
+    p_pine = sub.add_parser(
+        "export-pine",
+        help="Fit logistic side twin and bake coeffs into Pine v6 indicator",
+    )
+    p_pine.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/default.yaml"),
+        help="Path to YAML config (needs data_path for fitted coeffs)",
+    )
+    p_pine.add_argument(
+        "--out",
+        type=Path,
+        default=Path("pine/side_probability.pine"),
+        help="Output .pine path",
+    )
+    p_pine.add_argument(
+        "--mode",
+        choices=("distill", "direct"),
+        default="distill",
+        help="distill=HGB teacher labels; direct=true barrier-first labels",
+    )
+    p_pine.add_argument(
+        "--placeholder",
+        action="store_true",
+        help="Write neutral-coeff Pine only (no data / no fit)",
     )
 
     args = parser.parse_args(argv)
@@ -77,6 +105,34 @@ def main(argv: list[str] | None = None) -> None:
                 },
             }
         print(json.dumps(summary, indent=2))
+        return
+
+    if args.cmd == "export-pine":
+        from pm.export.pine_side import export_side_pine, write_placeholder_pine
+
+        if args.placeholder:
+            path = write_placeholder_pine(args.out)
+            print(json.dumps({"out_path": str(path), "mode": "placeholder"}, indent=2))
+            return
+        result = export_side_pine(
+            args.config, out_path=args.out, mode=args.mode
+        )
+        print(
+            json.dumps(
+                {
+                    "out_path": result["out_path"],
+                    "meta_path": result.get("meta_path"),
+                    "mode": result["mode"],
+                    "n_train": result["n_train"],
+                    "n_holdout": result["n_holdout"],
+                    "log_loss": result["metrics"]["log_loss"],
+                    "first_side_hit_rate": result["metrics"].get(
+                        "first_side_hit_rate"
+                    ),
+                },
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

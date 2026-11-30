@@ -45,6 +45,31 @@ Today’s HGB line (ternary displacement → alphabet wave-1 → ATR barrier /
 first-touch) is **archived as experience**. Side edge stayed ~coin; stacking
 TV-style obvious features is not the path forward.
 
+## Pine — side probability (TradingView)
+
+TV cannot run HGB. The Pine indicator is a **multinomial logistic twin** of the
+ATR-barrier-first side head on the same 43 continuous features (v1 + Quanqora
+Core A / alphabet wave-1), with z-score → softmax →:
+
+- `P(up first)`, `P(down first)`, `P(none)`
+- `P(move) = 1 − P(none)`
+- `edge = P(up) − P(down)`
+- threshold inputs for long/short marks (consumption layer only)
+
+Script: [`pine/side_probability.pine`](pine/side_probability.pine) (`//@version=6`).
+
+```bash
+# Neutral coeffs (repo default) — plots ~1/3 until you bake a fit:
+python -m pm export-pine --placeholder --out pine/side_probability.pine
+
+# Fit on local 1m OHLCV and bake coeffs (needs data_path in config):
+python -m pm export-pine --config configs/local_es.yaml --mode distill
+# --mode direct  → logistic on true labels
+# --mode distill → logistic on HGB teacher hard labels
+```
+
+Chart: **1m**. Session clock: **Europe/Warsaw** (Quanqora canon).
+
 ## Next (rebuild)
 
 1. One horizon (not multi-h).
