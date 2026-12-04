@@ -9,13 +9,15 @@ import pandas as pd
 from pm.bars import make_synthetic_ohlcv
 from pm.pipeline import load_config
 from pm.state.alphabet_wave1 import WAVE1_STATE_IDS, compute_alphabet_wave1
-from pm.state.catalog import DEFAULT_STATE_IDS, V1_STATE_IDS
+from pm.state.catalog import ALPHABET84_STATE_IDS, DEFAULT_STATE_IDS, LEGACY_43_STATE_IDS, V1_STATE_IDS
 from pm.state.registry import build_state_matrix, list_state_ids
 
 
 def test_wave1_ids_registered():
     assert set(WAVE1_STATE_IDS).issubset(set(list_state_ids()))
-    assert len(DEFAULT_STATE_IDS) == 43
+    assert len(LEGACY_43_STATE_IDS) == 43
+    assert len(DEFAULT_STATE_IDS) == 84
+    assert DEFAULT_STATE_IDS == ALPHABET84_STATE_IDS
     assert DEFAULT_STATE_IDS[:30] == V1_STATE_IDS
 
 
@@ -64,7 +66,8 @@ def test_build_matrix_includes_wave1_once():
     assert list(X.columns) == ids
 
 
-def test_default_config_has_43_states():
+def test_default_config_has_alphabet84_states():
     root = Path(__file__).resolve().parents[1]
     cfg = load_config(root / "configs" / "default.yaml")
     assert cfg["state_ids"] == list(DEFAULT_STATE_IDS)
+    assert len(cfg["state_ids"]) == 84

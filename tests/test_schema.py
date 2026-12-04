@@ -46,9 +46,11 @@ def test_load_ohlcv_roundtrip(tmp_path: Path):
 def test_core_registries_populated():
     assert set(DEFAULT_STATE_IDS).issubset(set(list_state_ids()))
     assert len(V1_STATE_IDS) == 30
-    assert len(DEFAULT_STATE_IDS) == 43
+    assert len(DEFAULT_STATE_IDS) == 84
     assert "atr_barrier_first" in list_target_ids()
     assert "atr_barrier_touch" in list_target_ids()
+    assert "entry_quality" in list_target_ids()
+    assert "position_action" in list_target_ids()
     assert "ternary_displacement" in list_target_ids()
 
 
@@ -69,26 +71,27 @@ def test_default_config_ready_for_train():
     root = Path(__file__).resolve().parents[1]
     cfg = load_config(root / "configs" / "default.yaml")
     status = describe_readiness(cfg)
-    assert status["horizons"] == [30]
+    assert status["horizons"] == [90]
     assert status["target_id"] == "atr_barrier_first"
     assert status["state_ids"] == list(DEFAULT_STATE_IDS)
     assert status["ready_for_train"] is True
     assert cfg["timeframe"] == "1m"
     assert cfg["symbol"] == "ES"
-    assert cfg["target"]["barrier_tau"] == 2.0
+    assert cfg["target"]["barrier_tau"] == 4.5
+    assert cfg["policy"]["id"] == "side_edge_q90"
 
 
 def test_run_scaffold_with_default_state():
     cfg = {
-        "horizons": [30],
+        "horizons": [90],
         "state_ids": list(DEFAULT_STATE_IDS),
         "target_id": "atr_barrier_first",
         "holdout_frac": 0.2,
     }
-    bars = make_synthetic_ohlcv(n=400, seed=9)
+    bars = make_synthetic_ohlcv(n=600, seed=9)
     out = run_scaffold(cfg, bars=bars)
     assert out["status"]["ready_for_train"] is True
-    assert out["holdout_cut"] == 320
+    assert out["holdout_cut"] == 480
     assert list(out["X"].columns) == list(DEFAULT_STATE_IDS)
     assert out["y"] is not None
-    assert list(out["y"].columns) == ["first_h30"]
+    assert list(out["y"].columns) == ["first_h90"]

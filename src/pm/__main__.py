@@ -1,4 +1,4 @@
-"""CLI: python -m pm train|export-pine --config configs/default.yaml"""
+"""CLI: python -m pm train|train-cascade|export-pine --config configs/default.yaml"""
 
 from __future__ import annotations
 
@@ -25,6 +25,23 @@ def main(argv: list[str] | None = None) -> None:
         type=Path,
         default=None,
         help="Artifacts directory (default: config.artifacts_dir or artifacts/run)",
+    )
+
+    p_cascade = sub.add_parser(
+        "train-cascade",
+        help="Train cascade side/entry/position + isotonic + side_edge_q90",
+    )
+    p_cascade.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/default.yaml"),
+        help="Path to YAML config",
+    )
+    p_cascade.add_argument(
+        "--artifacts",
+        type=Path,
+        default=None,
+        help="Artifacts directory (default: artifacts/cascade)",
     )
 
     p_pine = sub.add_parser(
@@ -104,6 +121,33 @@ def main(argv: list[str] | None = None) -> None:
                     for h, v in result.get("horizons", {}).items()
                 },
             }
+        print(json.dumps(summary, indent=2))
+        return
+
+    if args.cmd == "train-cascade":
+        from pm.train_cascade import train_cascade_from_config
+
+        result = train_cascade_from_config(
+            args.config, artifacts_dir=args.artifacts
+        )
+        # cascade object is not JSON-serializable
+        summary = {
+            "backend": result["backend"],
+            "target_id": result["target_id"],
+            "horizon": result["horizon"],
+            "barrier_tau": result["barrier_tau"],
+            "n_state": result["n_state"],
+            "side": {
+                "n_train": result["side"]["n_train"],
+                "n_holdout": result["side"]["n_holdout"],
+                "metrics_calibrated": result["side"]["metrics_calibrated"],
+                "policy": result["side"]["policy"],
+                "policy_holdout_n_fire": result["side"]["policy_holdout_n_fire"],
+                "policy_holdout_hit_rate": result["side"]["policy_holdout_hit_rate"],
+            },
+            "entry_live_policy": False,
+            "position_live_policy": False,
+        }
         print(json.dumps(summary, indent=2))
         return
 

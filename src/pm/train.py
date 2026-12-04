@@ -50,11 +50,11 @@ def _hgb_params(cfg: dict[str, Any]) -> dict[str, Any]:
 
 def _barrier_kwargs(cfg: dict[str, Any]) -> dict[str, Any]:
     tcfg = cfg.get("target") or {}
-    horizons = cfg.get("horizons") or [30]
+    horizons = cfg.get("horizons") or [90]
     return {
         "horizon": int(tcfg.get("horizon") or horizons[0]),
         "atr_period": int(tcfg.get("atr_period", 14)),
-        "barrier_tau": float(tcfg.get("barrier_tau", 2.0)),
+        "barrier_tau": float(tcfg.get("barrier_tau", 4.5)),
     }
 
 

@@ -1,83 +1,46 @@
 # Probability_Model
 
-Open research lab: **probabilistic** forecasts of further price movement on
-fixed horizons, from **continuous market state variables** (not discrete
+Open research lab: **probabilistic** forecasts of first-barrier side on a
+locked ATR horizon, from **continuous alphabet-84 market state** (not discrete
 pattern / indicator stacks).
 
-## What this is
+## Locked protocol
 
-At each time \(t\), estimate something like:
+| Item | Value |
+|------|-------|
+| State | alphabet-84 |
+| Horizon / barrier | \(n=90\), \(\tau=4.5\) ATR(14) |
+| Side | Plan A binary (decisive up/down first) |
+| Calibration | isotonic |
+| Policy | `side_edge_q90` (`src/pm/policy/side_edge.py`) |
+| Cascade entry/position | trained heads only — **not** live |
+| Live Lucid/CrossTrade | scaffold **paused** (no bar feed) |
 
-\[
-P(\text{outcome on horizon } h \mid \mathbf{x}_t)
-\]
-
-where \(\mathbf{x}_t\) is a vector of continuous, causally available market
-constants (vol, location in range, distance to anchors in ATR units, session
-progress, flow proxies, …) — not RSI-cross style pattern flags.
+See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/LIVE_SIDE_EDGE.md](docs/LIVE_SIDE_EDGE.md).
 
 ## What this is not
 
 - Pattern detector / TradingView indicator soup
 - Quanqora research pipeline / fill contracts / live passports
 - A place for paid cache dumps or secrets (repo is **public**)
+- Live OMS until an independent bar feed + dry-run parity
 
 ## Layers
 
-See [ARCHITECTURE.md](ARCHITECTURE.md).
-
 | Package | Role |
-|---------|------|
+| --- | --- |
 | `pm.bars` | OHLCV load / schema |
-| `pm.state` | Continuous \(\mathbf{x}_t\) (legacy v1 / alphabet — redesign next) |
-| `pm.targets` | Legacy ATR barrier / first-touch (redesign next) |
-| `pm.model` | Legacy HGB; next = LightGBM locally |
-| `pm.eval` | Time splits + purge + metrics |
-| `pm.train` | Legacy per-horizon loop |
+| `pm.state` | alphabet-84 continuous \(\mathbf{x}_t\) |
+| `pm.targets` | barrier / entry_quality / position_action |
+| `pm.model` | HGB default; optional LGBM; cascade bundle |
+| `pm.eval` | Time splits + purge + isotonic calibration |
+| `pm.policy` | `side_edge_q90` |
+| `pm.train` / `pm.train_cascade` | Single-head and cascade loops |
+| `pm.live` | Paused Lucid/CrossTrade scaffold |
 | `pm.pipeline` | Wire layers from config |
 
 **Invariants:** native bars = **1m**; research default symbol = **ES**; code is
-asset-agnostic. Server is for **order execution only** — training runs on this Mac.
-
-## Checkpoint (closed)
-
-Today’s HGB line (ternary displacement → alphabet wave-1 → ATR barrier /
-first-touch) is **archived as experience**. Side edge stayed ~coin; stacking
-TV-style obvious features is not the path forward.
-
-## Pine — side probability (TradingView)
-
-TV cannot run HGB. The Pine indicator is a **multinomial logistic twin** of the
-ATR-barrier-first side head on the same 43 continuous features (v1 + Quanqora
-Core A / alphabet wave-1), with z-score → softmax →:
-
-- `P(up first)`, `P(down first)`, `P(none)`
-- `P(move) = 1 − P(none)`
-- `edge = P(up) − P(down)`
-- threshold inputs for long/short marks (consumption layer only)
-
-Script: [`pine/side_probability.pine`](pine/side_probability.pine) (`//@version=6`).
-
-```bash
-# Neutral coeffs (repo default) — plots ~1/3 until you bake a fit:
-python -m pm export-pine --placeholder --out pine/side_probability.pine
-
-# Fit on local 1m OHLCV and bake coeffs (needs data_path in config):
-python -m pm export-pine --config configs/local_es.yaml --mode distill
-# --mode direct  → logistic on true labels
-# --mode distill → logistic on HGB teacher hard labels
-```
-
-Chart: **1m**. Session clock: **Europe/Warsaw** (Quanqora canon).
-
-## Next (rebuild)
-
-1. One horizon (not multi-h).
-2. LightGBM locally (`lightgbm` was deferred — install here).
-3. Three coupled models that share state: **price**, **position management**,
-   **entries/exits**.
-4. Features: real structure (e.g. Bollinger-class and other non-obvious), not
-   RSI / MA / MI soup as the main bet.
+asset-agnostic. Do not commit data or keys.
 
 ## Setup
 
@@ -86,8 +49,11 @@ cd Probability_Model
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+# optional cascade backend:
+# pip install -e ".[lgbm]"
 pytest
 python -m pm train --config configs/default.yaml
+python -m pm train-cascade --config configs/default.yaml
 ```
 
 Requires `data_path` in config pointing at a local 1m OHLCV CSV
@@ -96,10 +62,18 @@ Requires `data_path` in config pointing at a local 1m OHLCV CSV
 ## Data
 
 Put local OHLCV under `data/` (gitignored). Export ES 1m from
-Databento/Quanqora → CSV; do not commit caches or API keys.
+Databento → CSV; do not commit caches or API keys.
 
-## Status
+## Alphabet-84 provenance
 
-**Checkpoint frozen.** Legacy train still works via
-`python -m pm train --config configs/local_es.yaml` for reference only.
-Rebuild starts next session.
+Default catalog = v1 (30) + wave-1 (13) + wave-2 (41). Wave-2 was
+**reconstructed** for handoff sync because the original alphabet-84 source was
+not on git. Confirm the feature list before freezing any external export.
+
+## Pine (optional)
+
+```bash
+python -m pm export-pine --placeholder --out pine/side_probability.pine
+```
+
+Pine is a logistic twin for charting — not the live policy path.

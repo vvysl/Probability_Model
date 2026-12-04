@@ -1,4 +1,4 @@
-"""Target registry — first-barrier primary; touch + ternary legacy."""
+"""Target registry — first-barrier primary; cascade + legacy targets."""
 
 from __future__ import annotations
 
@@ -10,6 +10,8 @@ from pm.targets.atr_barrier import (
     AtrBarrierTouchTarget,
 )
 from pm.targets.base import TargetSpec
+from pm.targets.entry_quality import EntryQualityTarget
+from pm.targets.position_action import PositionActionTarget
 from pm.targets.ternary_displacement import (
     DEFAULT_ATR_PERIOD,
     DEFAULT_FLAT_TAU_BY_H,
@@ -36,6 +38,22 @@ def _register_defaults() -> None:
         target_id="atr_barrier_touch",
     )
     TARGET_REGISTRY[touch.id] = touch
+
+    entry = EntryQualityTarget(
+        horizon=BARRIER_HORIZON,
+        atr_period=BARRIER_ATR_PERIOD,
+        barrier_tau=DEFAULT_BARRIER_TAU,
+        target_id="entry_quality",
+    )
+    TARGET_REGISTRY[entry.id] = entry
+
+    position = PositionActionTarget(
+        horizon=BARRIER_HORIZON,
+        atr_period=BARRIER_ATR_PERIOD,
+        barrier_tau=DEFAULT_BARRIER_TAU,
+        target_id="position_action",
+    )
+    TARGET_REGISTRY[position.id] = position
 
     ternary = TernaryDisplacementTarget(
         horizons=DEFAULT_HORIZONS,

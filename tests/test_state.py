@@ -1,4 +1,4 @@
-"""v1 + alphabet wave-1 continuous state catalog."""
+"""v1 + alphabet-84 continuous state catalog."""
 
 from __future__ import annotations
 
@@ -15,18 +15,19 @@ from pm.vol import atr
 
 
 def test_default_catalog_registered():
+    assert len(DEFAULT_STATE_IDS) == 84
     assert set(DEFAULT_STATE_IDS).issubset(set(list_state_ids()))
     for sid in DEFAULT_STATE_IDS:
         assert get_state_var(sid).id == sid
 
 
 def test_build_full_default_matrix():
-    bars = make_synthetic_ohlcv(n=400, seed=11)
+    bars = make_synthetic_ohlcv(n=600, seed=11)
     X = build_state_matrix(bars, list(DEFAULT_STATE_IDS))
     assert list(X.columns) == list(DEFAULT_STATE_IDS)
     assert len(X) == len(bars)
-    # After atr_240 warmup, core v1 cols finite; wave1 has own warmups
-    tail = X[list(V1_STATE_IDS)].iloc[250:]
+    # After atr_240 warmup, core v1 cols finite; wave1/2 have own warmups
+    tail = X[list(V1_STATE_IDS)].iloc[300:]
     assert tail.notna().all().all()
 
 
