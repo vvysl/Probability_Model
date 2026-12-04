@@ -20,6 +20,10 @@ from pm.eval.binary_metrics import binary_metrics
 from pm.eval.calibration import IsotonicCalibrator
 from pm.eval.metrics import ternary_metrics
 from pm.eval.splits import time_holdout_indices
+from pm.export.ml_alpha_bundle import (
+    build_bundle_from_cascade,
+    write_ml_alpha_bundle,
+)
 from pm.model.binary import HgbBinaryPredictor
 from pm.model.cascade import CascadeModel
 from pm.model.hgb import DEFAULT_HGB_PARAMS, HgbTernaryPredictor
@@ -304,8 +308,25 @@ def run_train_cascade(
         (art / "policy_side_edge_q90.json").write_text(
             json.dumps(policy.to_dict(), indent=2), encoding="utf-8"
         )
+        # Bundle JSON only — no weights/bars dumped into the bridge artifact.
+        bundle = build_bundle_from_cascade(
+            results, cfg, artifacts_dir=art, bars=bars
+        )
+        bundle_path = write_ml_alpha_bundle(art / "ml_alpha_bundle_v1.json", bundle)
+        results["ml_alpha_bundle_path"] = str(bundle_path)
+        results["ml_alpha_bundle"] = bundle
+        # metrics JSON after bundle so cascade object is still excluded below
+        metrics_payload = {
+            k: v
+            for k, v in results.items()
+            if k not in ("cascade", "ml_alpha_bundle")
+        }
         (art / "metrics_cascade.json").write_text(
-            json.dumps(results, indent=2), encoding="utf-8"
+            json.dumps(metrics_payload, indent=2), encoding="utf-8"
+        )
+    else:
+        results["ml_alpha_bundle"] = build_bundle_from_cascade(
+            results, cfg, bars=bars
         )
 
     results["cascade"] = cascade

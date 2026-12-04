@@ -1,4 +1,4 @@
-"""CLI: python -m pm train|train-cascade|export-pine --config configs/default.yaml"""
+"""CLI: python -m pm train|train-cascade|export-pine|export-alpha-bundle."""
 
 from __future__ import annotations
 
@@ -70,6 +70,46 @@ def main(argv: list[str] | None = None) -> None:
         "--placeholder",
         action="store_true",
         help="Write neutral-coeff Pine only (no data / no fit)",
+    )
+
+    p_bundle = sub.add_parser(
+        "export-alpha-bundle",
+        help="Write MlAlphaBundleV1 JSON for Quanqora artifact exchange",
+    )
+    p_bundle.add_argument(
+        "--config",
+        type=Path,
+        default=Path("configs/default.yaml"),
+        help="YAML config (symbol, state_ids, n/τ baselines)",
+    )
+    p_bundle.add_argument(
+        "--out",
+        type=Path,
+        default=Path("artifacts/ml_alpha_bundle_v1.json"),
+        help="Output bundle JSON path",
+    )
+    p_bundle.add_argument(
+        "--threshold-value",
+        type=float,
+        default=None,
+        help="Frozen |p-0.5| q90 threshold (required unless --from-policy or --fixture)",
+    )
+    p_bundle.add_argument(
+        "--from-policy",
+        type=Path,
+        default=None,
+        help="policy_side_edge_q90.json from train-cascade artifacts",
+    )
+    p_bundle.add_argument(
+        "--fixture",
+        action="store_true",
+        help="Write minimal sample bundle (no weights / no bars)",
+    )
+    p_bundle.add_argument(
+        "--data-fingerprint",
+        type=str,
+        default=None,
+        help="Optional bars/window fingerprint string",
     )
 
     args = parser.parse_args(argv)
@@ -147,6 +187,10 @@ def main(argv: list[str] | None = None) -> None:
             },
             "entry_live_policy": False,
             "position_live_policy": False,
+            "ml_alpha_bundle_path": result.get("ml_alpha_bundle_path"),
+            "protocol_id": result.get("ml_alpha_bundle", {})
+            .get("source", {})
+            .get("protocol_id"),
         }
         print(json.dumps(summary, indent=2))
         return
@@ -173,6 +217,92 @@ def main(argv: list[str] | None = None) -> None:
                     "first_side_hit_rate": result["metrics"].get(
                         "first_side_hit_rate"
                     ),
+                },
+                indent=2,
+            )
+        )
+        return
+
+    if args.cmd == "export-alpha-bundle":
+        from pm.export.ml_alpha_bundle import (
+            build_ml_alpha_bundle,
+            build_bundle_from_policy,
+            load_ml_alpha_bundle,
+            minimal_fixture_bundle,
+            write_ml_alpha_bundle,
+        )
+        from pm.pipeline import load_config
+        from pm.policy.side_edge import SideEdgeQ90Policy
+
+        if args.fixture:
+            bundle = minimal_fixture_bundle()
+            path = write_ml_alpha_bundle(args.out, bundle)
+            print(
+                json.dumps(
+                    {
+                        "out_path": str(path),
+                        "mode": "fixture",
+                        "bundle_version": bundle["bundle_version"],
+                        "protocol_id": bundle["source"]["protocol_id"],
+                    },
+                    indent=2,
+                )
+            )
+            return
+
+        cfg = load_config(args.config)
+        kwargs: dict = {}
+        if args.data_fingerprint is not None:
+            kwargs["data_fingerprint"] = args.data_fingerprint
+
+        if args.from_policy is not None:
+            raw = json.loads(Path(args.from_policy).read_text(encoding="utf-8"))
+            policy = SideEdgeQ90Policy(
+                threshold_value=float(raw["threshold_value"]),
+                quantile=float(raw.get("quantile", 0.90)),
+                policy_id=str(raw.get("policy_id", "side_edge_q90")),
+            )
+            bundle = build_bundle_from_policy(policy, cfg, **kwargs)
+        elif args.threshold_value is not None:
+            from pm.state.catalog import ALPHABET84_STATE_IDS
+
+            feature_ids = list(cfg.get("state_ids") or ALPHABET84_STATE_IDS)
+            bundle = build_ml_alpha_bundle(
+                threshold_value=float(args.threshold_value),
+                feature_ids=feature_ids,
+                root=str(cfg.get("symbol") or "ES"),
+                signal_tf=str(cfg.get("timeframe") or "1m"),
+                n_bars=int(
+                    (cfg.get("target") or {}).get("horizon")
+                    or (cfg.get("horizons") or [90])[0]
+                ),
+                atr_period=int((cfg.get("target") or {}).get("atr_period", 14)),
+                barrier_tau=float(
+                    (cfg.get("target") or {}).get("barrier_tau", 4.5)
+                ),
+                policy_quantile=float(
+                    (cfg.get("policy") or {}).get("quantile", 0.90)
+                ),
+                **kwargs,
+            )
+        else:
+            raise SystemExit(
+                "export-alpha-bundle requires --threshold-value, "
+                "--from-policy, or --fixture"
+            )
+
+        path = write_ml_alpha_bundle(args.out, bundle)
+        # round-trip check
+        loaded = load_ml_alpha_bundle(path)
+        print(
+            json.dumps(
+                {
+                    "out_path": str(path),
+                    "bundle_version": loaded["bundle_version"],
+                    "protocol_id": loaded["source"]["protocol_id"],
+                    "threshold_value": loaded["model"]["policy"]["threshold_value"],
+                    "n_features": len(loaded["state"]["feature_ids"]),
+                    "ml_baselines": loaded["ml_baselines"],
                 },
                 indent=2,
             )

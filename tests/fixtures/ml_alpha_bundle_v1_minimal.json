@@ -1,0 +1,104 @@
+{
+  "bundle_version": "ml_alpha_bundle_v1",
+  "source": {
+    "repo": "Probability_Model",
+    "commit": "fixture0000000000000000000000000000000000",
+    "protocol_id": "side_edge_q90_n90_tau4p5",
+    "trained_at": "2026-12-04T00:00:00Z",
+    "data_fingerprint": "fixture|synthetic|n=0"
+  },
+  "market": {
+    "root": "ES",
+    "aux_roots": [
+      "NQ"
+    ],
+    "signal_tf": "1m",
+    "session_clock": "Europe/Warsaw"
+  },
+  "state": {
+    "alphabet_id": "pm_alphabet84_v1",
+    "feature_ids": [
+      "ret_atr_1",
+      "ret_atr_3",
+      "ret_atr_5",
+      "ret_atr_15",
+      "ret_atr_30"
+    ],
+    "feature_compute_version": "0.1.0",
+    "quanqora_feature_map": {
+      "ret_atr_1": null,
+      "ret_atr_3": null,
+      "ret_atr_5": null,
+      "ret_atr_15": null,
+      "ret_atr_30": null
+    }
+  },
+  "label": {
+    "target_id": "atr_barrier_first",
+    "n_bars": 90,
+    "atr_period": 14,
+    "barrier_tau": 4.5,
+    "same_bar_double_hit": "none"
+  },
+  "model": {
+    "side_head": "fixture://side_head",
+    "calibration": {
+      "method": "isotonic",
+      "fitted_on": "fixture_train_dev",
+      "artifact": "fixture://isotonic"
+    },
+    "policy": {
+      "id": "side_edge_q90",
+      "edge_def": "abs(p_up - 0.5)",
+      "threshold_rule": "quantile",
+      "quantile": 0.9,
+      "threshold_value": 0.12,
+      "direction_rule": "sign(p_up - 0.5)"
+    }
+  },
+  "event_detector": {
+    "trigger": "policy_fire",
+    "order_type": "market",
+    "arm_time": "decision_close",
+    "fill_px": "next_bar_open + exec_penalty",
+    "gap_rule": "open",
+    "same_bar": "canon",
+    "one_event": "one",
+    "adverse": "soft"
+  },
+  "barriers_as_exits": {
+    "stop_rule": "entry \u2213 barrier_tau * ATR(atr_period)",
+    "target_rule": "entry \u00b1 barrier_tau * ATR(atr_period)",
+    "time_exit_rule": "n_bars",
+    "rr_geometry": "1:1_atr_tau"
+  },
+  "session_filters": {
+    "allow_sessions": [],
+    "deny_sessions": []
+  },
+  "costs": {
+    "cost_model_id": "retail_futures_benchmark_v1",
+    "execution_model_id": "ohlcv_1m_execution_v1",
+    "research_tier_schedule": "RAW=gross(+net diag); FIT=base; LOCK=stress; OOS/VERDICT=freeze normal"
+  },
+  "prop_context": {
+    "prop_firm": "Lucid",
+    "account_class": "demo_or_eval",
+    "not_in_research_passport": true
+  },
+  "deferred": {
+    "cascade_entry": false,
+    "cascade_position": false
+  },
+  "ml_baselines": {
+    "n_bars": 90,
+    "barrier_tau": 4.5,
+    "atr_period": 14,
+    "policy_id": "side_edge_q90",
+    "policy_quantile": 0.9,
+    "calibration": "isotonic",
+    "alphabet_id": "pm_alphabet84_v1",
+    "protocol_id": "side_edge_q90_n90_tau4p5",
+    "note": "ML locked baselines for bridge v1. Quanqora FIT may refine n/\u03c4/threshold from these values; do not treat as blank slate."
+  }
+}

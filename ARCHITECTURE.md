@@ -44,6 +44,7 @@ data/ (local, gitignored)
 | `eval` | Time-safe splits + isotonic calibration | Random K-fold; re-fit policy on OOS |
 | `policy` | Frozen edge gate | Retrain threshold on confirmation windows |
 | `live` | Paused Lucid/CrossTrade scaffold | POST orders without bar-feed gate |
+| `export` | Pine twin + `MlAlphaBundleV1` JSON | Quanqora package import; weight dumps in bundle |
 | `pipeline` | Wire layers from config | Hard-code horizons/constants |
 
 ## Contracts
@@ -127,10 +128,18 @@ TradingView cannot host HGB/LGBM. `pm.export.pine_side` fits a multinomial
 logistic twin (legacy ternary path). Prefer cascade + isotonic artifacts for
 research; Pine is optional visualization only — not OMS.
 
+## MlAlphaBundleV1 (Quanqora bridge)
+
+`pm.export.ml_alpha_bundle` writes a frozen JSON description of the calibrated
+`side_edge_q90` protocol (`n=90`, `τ=4.5`, alphabet-84, isotonic, q90
+threshold). `train-cascade` emits `ml_alpha_bundle_v1.json` beside policy
+metrics; CLI: `python -m pm export-alpha-bundle`. Quanqora consumes the file by
+artifact exchange — **no** package import. See
+[`docs/ML_ALPHA_BUNDLE.md`](docs/ML_ALPHA_BUNDLE.md).
+
 ## Explicitly out of scope
 
 - Quanqora fill contracts / passports / package import
 - Committing secrets or market data dumps
 - Live CrossTrade until independent bar feed + dry-run parity
 - Treating cascade entry/position as live policy
-- ML→Quanqora bridge export (separate thread)
