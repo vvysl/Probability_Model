@@ -36,6 +36,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) and [docs/LIVE_SIDE_EDGE.md](docs/LIVE_SI
 | `pm.eval` | Time splits + purge + isotonic calibration |
 | `pm.policy` | `side_edge_q90` |
 | `pm.train` / `pm.train_cascade` | Single-head and cascade loops |
+| `pm.export` | Pine twin + `MlAlphaBundleV1` (Quanqora file exchange) |
 | `pm.live` | Paused Lucid/CrossTrade scaffold |
 | `pm.pipeline` | Wire layers from config |
 
@@ -77,3 +78,13 @@ python -m pm export-pine --placeholder --out pine/side_probability.pine
 ```
 
 Pine is a logistic twin for charting — not the live policy path.
+
+## MlAlphaBundleV1 (Quanqora bridge)
+
+Frozen JSON for Quanqora hyp intake — artifact exchange only, no package
+import. See [docs/ML_ALPHA_BUNDLE.md](docs/ML_ALPHA_BUNDLE.md).
+
+```bash
+python -m pm export-alpha-bundle --fixture --out artifacts/ml_alpha_bundle_v1.json
+# Production freeze: run train-cascade; bundle lands next to policy JSON.
+```
