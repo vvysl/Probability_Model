@@ -1,0 +1,32 @@
+# Lucid / CrossTrade live scaffold — PAUSED
+# Never commit secrets. Set CROSSTRADE_KEY + CROSSTRADE_WEBHOOK_URL in the env.
+
+symbol: ES
+timeframe: 1m
+protocol_id: side_edge_q90_n90_tau4p5
+
+policy:
+  id: side_edge_q90
+  calibration: isotonic
+  quantile: 0.90
+
+target:
+  horizon: 90
+  atr_period: 14
+  barrier_tau: 4.5
+
+live:
+  paused: true
+  allow_crosstrade_post: false
+  prop: lucid
+  account_id: LFE02585089670001
+  destination: tradovate
+  # Lucid prop = execution only — not a bar API for alphabet-84.
+  bar_vendor: TBD
+  note: >
+    Live path stays paused until an independent bar feed and dry-run parity
+    are approved. This config is a wiring stub only.
+
+crosstrade:
+  webhook_url_env: CROSSTRADE_WEBHOOK_URL
+  api_key_env: CROSSTRADE_KEY

@@ -21,8 +21,9 @@ dependencies = [
 dev = [
   "pytest>=7.0",
 ]
-# LightGBM: install on server later (needs libomp on macOS).
-# lgbm = ["lightgbm>=4.0"]
+lgbm = [
+  "lightgbm>=4.0",
+]
 
 
 [tool.setuptools.packages.find]

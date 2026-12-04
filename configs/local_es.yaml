@@ -2,12 +2,16 @@ symbol: ES
 timeframe: 1m
 data_path: data/ES_1m.csv
 horizons:
-- 30
+- 90
 target_id: atr_barrier_first
 target:
-  horizon: 30
+  horizon: 90
   atr_period: 14
-  barrier_tau: 2.0
+  barrier_tau: 4.5
+policy:
+  id: side_edge_q90
+  calibration: isotonic
+  quantile: 0.90
 state_ids:
 - ret_atr_1
 - ret_atr_3
@@ -52,8 +56,49 @@ state_ids:
 - ret_skew
 - ret_accel
 - sma_open_approach
+- atr_slope
+- autocorr_1
+- body_range
+- clv
+- ret_kurt
+- signed_ret_atr_slow
+- sma_dist_atr
+- volume_trend
+- vol_price_corr
+- wick_imbalance
+- htf_signed_ret_atr
+- yang_zhang_rv
+- hurst_proxy
+- roll_spread_proxy
+- vpin_bvc_proxy
+- downside_semivariance
+- upside_semivariance
+- rv_short_long_ratio
+- vol_of_vol
+- variance_ratio
+- kaufman_er
+- opening_range_position
+- opening_range_width_atr
+- prior_day_high_dist_atr
+- prior_day_low_dist_atr
+- overnight_return_atr
+- overnight_range_atr
+- overnight_volume_share
+- gap_fill_fraction
+- pullback_depth_atr
+- trend_slope_atr
+- trend_fit_r2
+- trend_age_bars
+- fib_retracement_pos
+- fib_nearest_dist_atr
+- breakout_distance_atr
+- rolling_range_width_atr
+- tod_volume_surprise
+- volume_burst_rate
+- jump_intensity_proxy
+- multi_lag_autocorr
 holdout_frac: 0.2
-purge: 30
+purge: 90
 model:
   backend: hgb
   class_weight: balanced

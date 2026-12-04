@@ -34,7 +34,10 @@ def describe_readiness(cfg: dict[str, Any]) -> dict[str, Any]:
         "registered_states": list_state_ids(),
         "registered_targets": list_target_ids(),
         "ready_for_train": bool(horizons) and bool(state_ids) and bool(target_id),
-        "note": "ATR barrier first P(up/down/none) + state; lgbm later/server.",
+        "note": (
+            "Locked handoff: alphabet-84, n=90, τ=4.5, isotonic, "
+            "side_edge_q90; cascade entry/position research-only; live paused."
+        ),
     }
 
 

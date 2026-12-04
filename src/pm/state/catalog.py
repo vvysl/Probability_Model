@@ -1,8 +1,9 @@
-"""Continuous state catalogs: v1 (A–E) + alphabet wave-1."""
+"""Continuous state catalogs: v1 (A–E) + alphabet wave-1 + wave-2 = alphabet-84."""
 
 from __future__ import annotations
 
 from pm.state.alphabet_wave1 import WAVE1_STATE_IDS
+from pm.state.alphabet_wave2 import WAVE2_STATE_IDS
 
 # Ordered default feature set for configs / training (blocks A–E).
 V1_STATE_IDS: tuple[str, ...] = (
@@ -45,7 +46,17 @@ V1_STATE_IDS: tuple[str, ...] = (
 
 assert len(V1_STATE_IDS) == 30
 assert len(WAVE1_STATE_IDS) == 13
+assert len(WAVE2_STATE_IDS) == 41
 
-# Default train matrix = v1 + alphabet wave-1 (Quanqora Core A subset).
-DEFAULT_STATE_IDS: tuple[str, ...] = V1_STATE_IDS + WAVE1_STATE_IDS
-assert len(DEFAULT_STATE_IDS) == 43
+# Legacy tip catalog (pre-handoff): v1 + alphabet wave-1.
+LEGACY_43_STATE_IDS: tuple[str, ...] = V1_STATE_IDS + WAVE1_STATE_IDS
+assert len(LEGACY_43_STATE_IDS) == 43
+
+# Handoff locked state: alphabet-84 (v1 + wave-1 + reconstructed wave-2).
+ALPHABET84_STATE_IDS: tuple[str, ...] = (
+    V1_STATE_IDS + WAVE1_STATE_IDS + WAVE2_STATE_IDS
+)
+assert len(ALPHABET84_STATE_IDS) == 84
+
+# Default train matrix = alphabet-84.
+DEFAULT_STATE_IDS: tuple[str, ...] = ALPHABET84_STATE_IDS

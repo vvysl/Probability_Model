@@ -24,7 +24,7 @@ from pm.eval.splits import time_holdout_indices
 from pm.model.hgb import HgbTernaryPredictor
 from pm.model.logistic_side import LogisticSidePredictor
 from pm.pipeline import describe_readiness, load_config
-from pm.state.catalog import DEFAULT_STATE_IDS
+from pm.state.catalog import LEGACY_43_STATE_IDS
 from pm.state.registry import build_state_matrix
 from pm.train import _aligned_mask, _hgb_params, _resolve_barrier_first
 
@@ -33,8 +33,9 @@ from pm.train import _aligned_mask, _hgb_params, _resolve_barrier_first
 COEFF_BEGIN = "// === BEGIN AUTO COEFFS (do not edit by hand) ==="
 COEFF_END = "// === END AUTO COEFFS ==="
 
-# Feature ids the Pine body computes — must match DEFAULT_STATE_IDS order.
-PINE_FEATURE_IDS: tuple[str, ...] = tuple(DEFAULT_STATE_IDS)
+# Pine body still computes the legacy 43-id matrix (v1 + wave-1). Research /
+# cascade training uses alphabet-84; Pine is optional visualization only.
+PINE_FEATURE_IDS: tuple[str, ...] = tuple(LEGACY_43_STATE_IDS)
 
 
 def _fmt_float(x: float) -> str:
@@ -479,12 +480,9 @@ def export_side_pine(
     else:
         bars = normalize_ohlcv(bars)
 
-    state_ids = list(cfg.get("state_ids") or list(PINE_FEATURE_IDS))
-    if state_ids != list(PINE_FEATURE_IDS):
-        raise ValueError(
-            "export-pine currently requires DEFAULT_STATE_IDS order/set "
-            f"({len(PINE_FEATURE_IDS)} features); got {len(state_ids)}"
-        )
+    # Pine export always uses the legacy 43-id feature body, ignoring any
+    # alphabet-84 state_ids in the research config.
+    state_ids = list(PINE_FEATURE_IDS)
 
     target = _resolve_barrier_first(cfg)
     X = build_state_matrix(bars, state_ids)

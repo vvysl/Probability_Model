@@ -19,11 +19,11 @@ from pm.export.pine_side import (
 )
 from pm.model.logistic_side import LogisticSidePredictor
 from pm.pipeline import load_config
-from pm.state.catalog import DEFAULT_STATE_IDS
+from pm.state.catalog import LEGACY_43_STATE_IDS
 
 
-def test_pine_feature_ids_match_default_catalog():
-    assert tuple(PINE_FEATURE_IDS) == tuple(DEFAULT_STATE_IDS)
+def test_pine_feature_ids_match_legacy_43_catalog():
+    assert tuple(PINE_FEATURE_IDS) == tuple(LEGACY_43_STATE_IDS)
     assert len(PINE_FEATURE_IDS) == 43
 
 
@@ -101,18 +101,18 @@ def test_export_side_pine_on_synthetic(tmp_path: Path):
     assert meta.is_file()
 
 
-def test_export_rejects_wrong_feature_set(tmp_path: Path):
-    root = Path(__file__).resolve().parents[1]
-    cfg_path = tmp_path / "bad.yaml"
+def test_export_uses_legacy_43_even_if_config_state_differs(tmp_path: Path):
+    cfg_path = tmp_path / "subset.yaml"
     cfg_path.write_text(
         "symbol: ES\ntimeframe: '1m'\ndata_path: null\n"
-        "horizons: [30]\ntarget_id: atr_barrier_first\n"
-        "target: {horizon: 30, atr_period: 14, barrier_tau: 2.0}\n"
+        "horizons: [90]\ntarget_id: atr_barrier_first\n"
+        "target: {horizon: 90, atr_period: 14, barrier_tau: 4.5}\n"
         "state_ids: [ret_atr_1, body_atr]\n"
-        "holdout_frac: 0.2\npurge: 30\n"
-        "model: {backend: hgb}\n",
+        "holdout_frac: 0.2\npurge: 90\n"
+        "model: {backend: hgb, max_iter: 40, min_samples_leaf: 10}\n",
         encoding="utf-8",
     )
-    bars = make_synthetic_ohlcv(n=800, seed=3)
-    with pytest.raises(ValueError, match="DEFAULT_STATE_IDS"):
-        export_side_pine(cfg_path, out_path=tmp_path / "x.pine", bars=bars)
+    bars = make_synthetic_ohlcv(n=2500, seed=3)
+    result = export_side_pine(cfg_path, out_path=tmp_path / "x.pine", bars=bars)
+    assert Path(result["out_path"]).is_file()
+    assert len(PINE_FEATURE_IDS) == 43

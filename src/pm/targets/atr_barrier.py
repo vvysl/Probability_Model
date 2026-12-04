@@ -18,9 +18,11 @@ from numpy.lib.stride_tricks import sliding_window_view
 
 from pm.vol import atr
 
-DEFAULT_HORIZON = 30
+# Locked handoff protocol defaults (n=90, τ=4.5). Legacy n=30/τ=2 callers
+# must pass explicit kwargs.
+DEFAULT_HORIZON = 90
 DEFAULT_ATR_PERIOD = 14
-DEFAULT_BARRIER_TAU = 2.0
+DEFAULT_BARRIER_TAU = 4.5
 
 # First-barrier class encoding (reuse ternary predictor layout).
 LABEL_DOWN_FIRST = -1
