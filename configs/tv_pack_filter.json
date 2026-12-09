@@ -1,0 +1,465 @@
+{
+ "threshold": 0.9,
+ "rows": 112000,
+ "kept": [
+  "tv_dist_hma_21",
+  "tv_dist_dema_20",
+  "tv_dist_lsma_25",
+  "tv_dist_kama_10",
+  "tv_ma_cross_50_200",
+  "tv_ma_ribbon_width",
+  "tv_ma_ribbon_order",
+  "tv_stochrsi_k",
+  "tv_connors_rsi",
+  "tv_cci_6",
+  "tv_bop_14",
+  "tv_bbtrend",
+  "tv_bull_power",
+  "tv_bear_power",
+  "tv_coppock",
+  "tv_fisher_9",
+  "tv_kst_minus_sig",
+  "tv_pmo",
+  "tv_special_k",
+  "tv_rvgi",
+  "tv_rvgi_minus_sig",
+  "tv_rvi_10",
+  "tv_ultimate_osc",
+  "tv_vortex_diff",
+  "tv_aroon_up_25",
+  "tv_aroon_down_25",
+  "tv_aroon_osc_25",
+  "tv_chandelier_long",
+  "tv_chandelier_short",
+  "tv_vol_stop_dist",
+  "tv_vol_stop_dir",
+  "tv_psar_dist",
+  "tv_psar_dir",
+  "tv_ichi_tenkan",
+  "tv_ichi_tk",
+  "tv_ichi_cloud_thick",
+  "tv_alligator_lips_teeth",
+  "tv_lrc_z_100",
+  "tv_lrc_slope_100",
+  "tv_rci_9",
+  "tv_rci_26",
+  "tv_rci_52",
+  "tv_choppiness_14",
+  "tv_mass_index_25",
+  "tv_ulcer_14",
+  "tv_mfi_14",
+  "tv_obv_frac_60",
+  "tv_obv_frac_240",
+  "tv_pvt_frac_60",
+  "tv_nvi_dev",
+  "tv_pvi_dev",
+  "tv_chaikin_osc",
+  "tv_klinger",
+  "tv_klinger_minus_sig",
+  "tv_eom_14",
+  "tv_force_13",
+  "tv_pvo",
+  "tv_adr_used",
+  "tv_adr_atr",
+  "tv_pivot_p_dist",
+  "tv_pivot_r1_dist"
+ ],
+ "dropped": {
+  "tv_dist_wma_20": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.967
+  },
+  "tv_dist_tema_20": {
+   "reason": "dup_tv",
+   "with": "tv_dist_hma_21",
+   "rho": 0.941
+  },
+  "tv_dist_vwma_20": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.977
+  },
+  "tv_dist_alma_20": {
+   "reason": "dup_alphabet",
+   "with": "signed_ret_atr",
+   "rho": 0.901
+  },
+  "tv_dist_mcginley_14": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.976
+  },
+  "tv_dist_smma_14": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.95
+  },
+  "tv_dist_median_20": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.979
+  },
+  "tv_ma_cross_9_21": {
+   "reason": "dup_alphabet",
+   "with": "signed_ret_atr_slow",
+   "rho": 0.905
+  },
+  "tv_stochrsi_d": {
+   "reason": "dup_tv",
+   "with": "tv_stochrsi_k",
+   "rho": 0.937
+  },
+  "tv_cmo_14": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.917
+  },
+  "tv_cci_20": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.95
+  },
+  "tv_ao": {
+   "reason": "dup_alphabet",
+   "with": "signed_ret_atr_slow",
+   "rho": 0.902
+  },
+  "tv_dpo_20": {
+   "reason": "dup_alphabet",
+   "with": "signed_ret_atr_slow",
+   "rho": 0.942
+  },
+  "tv_kst": {
+   "reason": "dup_alphabet",
+   "with": "trend_slope_atr",
+   "rho": 0.911
+  },
+  "tv_ppo": {
+   "reason": "dup_tv",
+   "with": "tv_pmo",
+   "rho": 0.937
+  },
+  "tv_smi": {
+   "reason": "dup_tv",
+   "with": "tv_fisher_9",
+   "rho": 0.95
+  },
+  "tv_tsi": {
+   "reason": "dup_tv",
+   "with": "tv_pmo",
+   "rho": 0.909
+  },
+  "tv_ergodic_osc": {
+   "reason": "dup_tv",
+   "with": "tv_dist_lsma_25",
+   "rho": 0.919
+  },
+  "tv_trix_15": {
+   "reason": "dup_alphabet",
+   "with": "trend_slope_atr",
+   "rho": 0.915
+  },
+  "tv_vortex_plus": {
+   "reason": "dup_tv",
+   "with": "tv_vortex_diff",
+   "rho": 0.943
+  },
+  "tv_chande_kroll_long": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.903
+  },
+  "tv_chande_kroll_short": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.904
+  },
+  "tv_ichi_kijun": {
+   "reason": "dup_alphabet",
+   "with": "sma_dist_atr",
+   "rho": 0.916
+  },
+  "tv_ichi_cloud_pos": {
+   "reason": "dup_tv",
+   "with": "tv_pmo",
+   "rho": 0.906
+  },
+  "tv_alligator_teeth_jaw": {
+   "reason": "dup_alphabet",
+   "with": "trend_slope_atr",
+   "rho": 0.919
+  },
+  "tv_alligator_close_jaw": {
+   "reason": "dup_alphabet",
+   "with": "fib_retracement_pos",
+   "rho": 0.933
+  },
+  "tv_trend_corr_14": {
+   "reason": "dup_tv",
+   "with": "tv_fisher_9",
+   "rho": 0.902
+  },
+  "tv_trend_corr_50": {
+   "reason": "dup_alphabet",
+   "with": "trend_slope_atr",
+   "rho": 0.905
+  },
+  "tv_chop_zone_angle": {
+   "reason": "dup_alphabet",
+   "with": "fib_retracement_pos",
+   "rho": 0.937
+  },
+  "tv_pivot_s1_dist": {
+   "reason": "dup_alphabet",
+   "with": "prior_day_low_dist_atr",
+   "rho": 0.923
+  }
+ },
+ "kept_max_rho_alphabet": {
+  "tv_dist_hma_21": {
+   "with": "ret_accel",
+   "rho": 0.74
+  },
+  "tv_dist_dema_20": {
+   "with": "signed_ret_atr",
+   "rho": 0.82
+  },
+  "tv_dist_lsma_25": {
+   "with": "signed_ret_atr",
+   "rho": 0.75
+  },
+  "tv_dist_kama_10": {
+   "with": "sma_dist_atr",
+   "rho": 0.88
+  },
+  "tv_ma_cross_50_200": {
+   "with": "opening_range_position",
+   "rho": 0.63
+  },
+  "tv_ma_ribbon_width": {
+   "with": "trend_fit_r2",
+   "rho": 0.47
+  },
+  "tv_ma_ribbon_order": {
+   "with": "fib_retracement_pos",
+   "rho": 0.79
+  },
+  "tv_stochrsi_k": {
+   "with": "signed_ret_atr",
+   "rho": 0.75
+  },
+  "tv_connors_rsi": {
+   "with": "clv",
+   "rho": 0.68
+  },
+  "tv_cci_6": {
+   "with": "signed_ret_atr",
+   "rho": 0.77
+  },
+  "tv_bop_14": {
+   "with": "sma_dist_atr",
+   "rho": 0.75
+  },
+  "tv_bbtrend": {
+   "with": "trend_slope_atr",
+   "rho": 0.79
+  },
+  "tv_bull_power": {
+   "with": "sma_dist_atr",
+   "rho": 0.89
+  },
+  "tv_bear_power": {
+   "with": "sma_dist_atr",
+   "rho": 0.9
+  },
+  "tv_coppock": {
+   "with": "sma_dist_atr",
+   "rho": 0.76
+  },
+  "tv_fisher_9": {
+   "with": "sma_dist_atr",
+   "rho": 0.8
+  },
+  "tv_kst_minus_sig": {
+   "with": "sma_dist_atr",
+   "rho": 0.66
+  },
+  "tv_pmo": {
+   "with": "trend_slope_atr",
+   "rho": 0.87
+  },
+  "tv_special_k": {
+   "with": "prior_session_high_dist_atr",
+   "rho": 0.69
+  },
+  "tv_rvgi": {
+   "with": "sma_dist_atr",
+   "rho": 0.7
+  },
+  "tv_rvgi_minus_sig": {
+   "with": "signed_ret_atr",
+   "rho": 0.48
+  },
+  "tv_rvi_10": {
+   "with": "sma_dist_atr",
+   "rho": 0.54
+  },
+  "tv_ultimate_osc": {
+   "with": "sma_dist_atr",
+   "rho": 0.67
+  },
+  "tv_vortex_diff": {
+   "with": "sma_dist_atr",
+   "rho": 0.88
+  },
+  "tv_aroon_up_25": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.71
+  },
+  "tv_aroon_down_25": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.72
+  },
+  "tv_aroon_osc_25": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.83
+  },
+  "tv_chandelier_long": {
+   "with": "sma_dist_atr",
+   "rho": 0.87
+  },
+  "tv_chandelier_short": {
+   "with": "sma_dist_atr",
+   "rho": 0.87
+  },
+  "tv_vol_stop_dist": {
+   "with": "sma_dist_atr",
+   "rho": 0.83
+  },
+  "tv_vol_stop_dir": {
+   "with": "sma_dist_atr",
+   "rho": 0.72
+  },
+  "tv_psar_dist": {
+   "with": "sma_dist_atr",
+   "rho": 0.82
+  },
+  "tv_psar_dir": {
+   "with": "sma_dist_atr",
+   "rho": 0.68
+  },
+  "tv_ichi_tenkan": {
+   "with": "signed_ret_atr",
+   "rho": 0.87
+  },
+  "tv_ichi_tk": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.84
+  },
+  "tv_ichi_cloud_thick": {
+   "with": "volume_trend",
+   "rho": 0.24
+  },
+  "tv_alligator_lips_teeth": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.8
+  },
+  "tv_lrc_z_100": {
+   "with": "sma_dist_atr",
+   "rho": 0.79
+  },
+  "tv_lrc_slope_100": {
+   "with": "vwap_dist",
+   "rho": 0.61
+  },
+  "tv_rci_9": {
+   "with": "signed_ret_atr",
+   "rho": 0.82
+  },
+  "tv_rci_26": {
+   "with": "signed_ret_atr_slow",
+   "rho": 0.9
+  },
+  "tv_rci_52": {
+   "with": "trend_slope_atr",
+   "rho": 0.88
+  },
+  "tv_choppiness_14": {
+   "with": "rolling_range_width_atr",
+   "rho": 0.7
+  },
+  "tv_mass_index_25": {
+   "with": "gk_rv_ratio",
+   "rho": 0.77
+  },
+  "tv_ulcer_14": {
+   "with": "downside_semivariance",
+   "rho": 0.72
+  },
+  "tv_mfi_14": {
+   "with": "sma_dist_atr",
+   "rho": 0.75
+  },
+  "tv_obv_frac_60": {
+   "with": "vwap_dist",
+   "rho": 0.55
+  },
+  "tv_obv_frac_240": {
+   "with": "opening_range_position",
+   "rho": 0.53
+  },
+  "tv_pvt_frac_60": {
+   "with": "vwap_dist",
+   "rho": 0.55
+  },
+  "tv_nvi_dev": {
+   "with": "fib_retracement_pos",
+   "rho": 0.17
+  },
+  "tv_pvi_dev": {
+   "with": "opening_range_position",
+   "rho": 0.6
+  },
+  "tv_chaikin_osc": {
+   "with": "clv_volume_pressure",
+   "rho": 0.7
+  },
+  "tv_klinger": {
+   "with": "sma_dist_atr",
+   "rho": 0.62
+  },
+  "tv_klinger_minus_sig": {
+   "with": "signed_ret_atr",
+   "rho": 0.57
+  },
+  "tv_eom_14": {
+   "with": "sma_dist_atr",
+   "rho": 0.75
+  },
+  "tv_force_13": {
+   "with": "sma_dist_atr",
+   "rho": 0.79
+  },
+  "tv_pvo": {
+   "with": "volume_trend",
+   "rho": 0.82
+  },
+  "tv_adr_used": {
+   "with": "amihud_illiquidity_proxy",
+   "rho": 0.67
+  },
+  "tv_adr_atr": {
+   "with": "vol_pct",
+   "rho": 0.82
+  },
+  "tv_pivot_p_dist": {
+   "with": "prior_day_low_dist_atr",
+   "rho": 0.86
+  },
+  "tv_pivot_r1_dist": {
+   "with": "prior_day_high_dist_atr",
+   "rho": 0.82
+  }
+ }
+}
