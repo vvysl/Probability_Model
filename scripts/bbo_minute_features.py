@@ -24,6 +24,7 @@ import pandas as pd
 ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR / "src"))
 from pm.bbo import aggregate_bbo_rows  # noqa: E402
+from pm.instruments import spec  # noqa: E402
 
 BBO_DIR = Path(os.environ.get(
     "BBO_DIR", "/Users/vvvvysl/Desktop/Quanqora/research/data/databento_l2/bbo-1s"))
@@ -38,7 +39,9 @@ prev_mid, prev_inst = np.nan, -1
 t0 = time.time()
 for f in files:
     df = db.DBNStore.from_file(f).to_df()
-    agg, prev_mid, prev_inst = aggregate_bbo_rows(df, prev_mid=prev_mid, prev_inst=prev_inst)
+    agg, prev_mid, prev_inst = aggregate_bbo_rows(
+        df, prev_mid=prev_mid, prev_inst=prev_inst,
+        tick=spec(root)["tick"], jump_pts=spec(root)["jump_pts"])
     parts.append(agg)
     print(f"{f.name}: {len(df):,} rows -> {len(agg):,} min  [{time.time()-t0:.0f}s]", flush=True)
 
