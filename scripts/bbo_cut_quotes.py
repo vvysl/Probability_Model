@@ -6,13 +6,15 @@ first 1s BBO snapshot at or after the cut (within 60 s): that is the quote a
 market order sent at the cut would meet. Only rows within a few minutes of a
 cut are kept while reading, so memory stays small.
 
-Usage (needs databento):  <python-with-databento> scripts/bbo_cut_quotes.py NQ [ES ...]
-Output: data/{ROOT}_cut_quotes.csv  (day, cut, ts, bid, ask, bid_sz, ask_sz, inst)
+Usage (needs databento):
+    <python-with-databento> scripts/bbo_cut_quotes.py NQ [ES ...]
+        [--tz Europe/Warsaw --cuts 22:44,00:00,00:15,00:30,01:00 --tag warsaw]
+Output: data/{ROOT}_cut_quotes[_{tag}].csv  (day, cut, ts, bid, ask, bid_sz, ask_sz, inst)
 """
 from __future__ import annotations
 
+import argparse
 import os
-import sys
 import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -24,10 +26,16 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 BBO_DIR = Path(os.environ.get(
     "BBO_DIR", "/Users/vvvvysl/Desktop/Quanqora/research/data/databento_l2/bbo-1s"))
-NY = ZoneInfo("America/New_York")
-CUTS = ((9, 30), (16, 0), (18, 0))
+ap = argparse.ArgumentParser()
+ap.add_argument("roots", nargs="*", default=["NQ"])
+ap.add_argument("--tz", default="America/New_York")
+ap.add_argument("--cuts", default="09:30,16:00,18:00")
+ap.add_argument("--tag", default="")
+args = ap.parse_args()
+NY = ZoneInfo(args.tz)  # local clock of the cuts
+CUTS = tuple(tuple(int(v) for v in c.split(":")) for c in args.cuts.split(","))
 
-for root in sys.argv[1:] or ["NQ"]:
+for root in args.roots:
     t0 = time.time()
     rows = []
     for f in sorted(BBO_DIR.glob(f"{root}_*.dbn.zst")):
@@ -54,6 +62,6 @@ for root in sys.argv[1:] or ["NQ"]:
                 "inst": first["instrument_id"].to_numpy(np.int64)}))
         print(f"  {f.name} [{time.time()-t0:.0f}s]", flush=True)
     out = pd.concat(rows).drop_duplicates(["day", "cut"]).sort_values(["day", "cut"])
-    dest = ROOT / f"data/{root}_cut_quotes.csv"
+    dest = ROOT / f"data/{root}_cut_quotes{'_' + args.tag if args.tag else ''}.csv"
     out.to_csv(dest, index=False)
     print(f"{root}: {len(out):,} quotes -> {dest}", flush=True)
