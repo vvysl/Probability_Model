@@ -6,7 +6,7 @@ import pandas as pd
 
 from pm.state.atr_scales import default_atr_scales
 from pm.state._util import safe_div, simple_return
-from pm.vol import atr
+from pm.features.vol import atr
 
 
 class AtrRatio:

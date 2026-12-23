@@ -7,9 +7,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from pm.bars import REQUIRED_COLUMNS, load_ohlcv, make_synthetic_ohlcv, normalize_ohlcv
-from pm.eval.splits import time_holdout_cut
-from pm.pipeline import describe_readiness, load_config, run_scaffold
+from pm.data.bars import REQUIRED_COLUMNS, load_ohlcv, make_synthetic_ohlcv, normalize_ohlcv
 from pm.state.catalog import DEFAULT_STATE_IDS, V1_STATE_IDS
 from pm.state.registry import build_state_matrix, list_state_ids
 from pm.targets.registry import list_target_ids
@@ -61,37 +59,5 @@ def test_build_state_matrix_empty_ids():
     assert len(X) == len(bars)
 
 
-def test_time_holdout_cut():
-    assert time_holdout_cut(100, 0.2) == 80
-    with pytest.raises(ValueError):
-        time_holdout_cut(100, 0.0)
 
 
-def test_default_config_ready_for_train():
-    root = Path(__file__).resolve().parents[1]
-    cfg = load_config(root / "configs" / "default.yaml")
-    status = describe_readiness(cfg)
-    assert status["horizons"] == [90]
-    assert status["target_id"] == "atr_barrier_first"
-    assert status["state_ids"] == list(DEFAULT_STATE_IDS)
-    assert status["ready_for_train"] is True
-    assert cfg["timeframe"] == "1m"
-    assert cfg["symbol"] == "ES"
-    assert cfg["target"]["barrier_tau"] == 4.5
-    assert cfg["policy"]["id"] == "side_edge_q90"
-
-
-def test_run_scaffold_with_default_state():
-    cfg = {
-        "horizons": [90],
-        "state_ids": list(DEFAULT_STATE_IDS),
-        "target_id": "atr_barrier_first",
-        "holdout_frac": 0.2,
-    }
-    bars = make_synthetic_ohlcv(n=600, seed=9)
-    out = run_scaffold(cfg, bars=bars)
-    assert out["status"]["ready_for_train"] is True
-    assert out["holdout_cut"] == 480
-    assert list(out["X"].columns) == list(DEFAULT_STATE_IDS)
-    assert out["y"] is not None
-    assert list(out["y"].columns) == ["first_h90"]

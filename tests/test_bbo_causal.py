@@ -1,4 +1,4 @@
-"""Causality guards for BBO-1s minute features (pm.bbo).
+"""Causality guards for BBO-1s minute features (pm.data.bbo).
 
 Layer 1 (1s rows -> minute buckets): a bucket T must hold only rows with
 ts_recv in [T, T+1min); minutes before a cut must not change when later rows
@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pm.bbo import BBO_FEATURE_COLS, MINUTE_COLS, aggregate_bbo_rows, bbo_trailing_features
+from pm.data.bbo import BBO_FEATURE_COLS, MINUTE_COLS, aggregate_bbo_rows, bbo_trailing_features
 
 
 def _rows(n_sec: int = 3 * 3600, seed: int = 0, roll_at: int | None = 5000) -> pd.DataFrame:

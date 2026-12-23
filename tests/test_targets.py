@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from pm.bars import make_synthetic_ohlcv
+from pm.data.bars import make_synthetic_ohlcv
 from pm.targets.registry import get_target, list_target_ids
 from pm.targets.scale import atr, true_range
 from pm.targets.ternary_displacement import (
@@ -109,17 +109,3 @@ def test_flat_tau_zero_is_pure_sign():
     assert set(y.unique()).issubset({LABEL_DOWN, LABEL_FLAT, LABEL_UP})
 
 
-def test_pipeline_computes_y():
-    from pm.pipeline import run_scaffold
-
-    cfg = {
-        "horizons": [3, 10, 30],
-        "state_ids": [],
-        "target_id": "ternary_displacement",
-        "holdout_frac": 0.2,
-    }
-    bars = make_synthetic_ohlcv(n=100, seed=8)
-    out = run_scaffold(cfg, bars=bars)
-    assert out["y"] is not None
-    assert list(out["y"].columns) == ["y_h3", "y_h10", "y_h30"]
-    assert out["status"]["ready_for_train"] is False  # no state yet

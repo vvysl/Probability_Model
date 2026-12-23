@@ -1,145 +1,39 @@
-# Architecture — Probability_Model
+# Architecture (target)
 
-## Goal
-
-At each bar \(t\), map a continuous market state \(\mathbf{x}_t\) (alphabet-84)
-to calibrated first-barrier side probabilities on locked horizon
-\(n=90\), \(\tau=4.5\cdot\mathrm{ATR}_{14}\), then optionally gate trades with
-`side_edge_q90`.
-
-This is **not** a pattern library. Features are continuous, causally available
-state variables (“market constants”), not discrete indicator events.
-
-## Locked protocol (handoff)
-
-| Item | Value |
-|------|-------|
-| State | alphabet-84 (`pm.state.catalog.ALPHABET84_STATE_IDS`) |
-| Target | `atr_barrier_first` (Plan A binary side on decisive rows) |
-| Horizon / barrier | \(n=90\), \(\tau=4.5\) |
-| Calibration | isotonic (`pm.eval.calibration`) |
-| Live policy | `side_edge_q90` (`pm.policy.side_edge`) |
-| Cascade entry / position | trained research heads only — **not** live |
-| Live OMS | Lucid/CrossTrade scaffold **paused** (no bar feed) |
-
-## Layers
+Principles borrowed from open quant practice: one data layer and declarative features (Microsoft Qlib),
+purged / combinatorial cross-validation and deflated Sharpe (López de Prado, *Advances in Financial ML*;
+Bailey & López de Prado), one engine for backtest, paper and live (Nautilus Trader, QuantConnect Lean),
+strict holdouts judged by live results (Numerai), multiple-testing thresholds (Harvey, Liu & Zhu).
 
 ```
-data/ (local, gitignored)
-  → bars          normalize OHLCV
-    → state         continuous x_t  (alphabet-84)
-      → targets       y_t           (barrier / entry / position)
-        → model         Predictor     (HGB default; LGBM optional)
-          → calibration isotonic on Plan A side
-            → policy      side_edge_q90
-              → artifacts/    run outputs (gitignored)
+src/pm/
+  data/       loaders (futures 1m, crypto perps, exchange archives), roll removal, calendars, data manifest
+  features/   one registry; same code for history and live, causal by construction (tested)
+  labels/     barrier, horizon and trade-outcome labels
+  validate/   walk-forward with purge and embargo, CPCV
+  backtest/   one engine: costs, slippage, funding, trading-window rules, sizing
+  stats/      Sharpe with confidence intervals, deflated Sharpe, PBO, bootstrap, trial counter
+  live/       broker adapters (paper first), parity checks against the backtest
 ```
 
-| Layer | Responsibility | Must not |
-|-------|----------------|----------|
-| `bars` | Load/normalize OHLCV schema | Invent features or labels |
-| `state` | Continuous \(\mathbf{x}_t\) from past only | Discrete pattern flags; look-ahead; Quanqora import |
-| `targets` | Outcomes on horizons \(h\) | Bake live OMS into labels |
-| `model` | \(P(y \mid x)\) + cascade bundle | Own data I/O or eval splits |
-| `eval` | Time-safe splits + isotonic calibration | Random K-fold; re-fit policy on OOS |
-| `policy` | Frozen edge gate | Retrain threshold on confirmation windows |
-| `live` | Paused Lucid/CrossTrade scaffold | POST orders without bar-feed gate |
-| `export` | Pine twin + `MlAlphaBundleV1` JSON | Quanqora package import; weight dumps in bundle |
-| `pipeline` | Wire layers from config | Hard-code horizons/constants |
+Research (private, not in this repository) uses only this library: one folder per study with a
+hypothesis written before the first run, a variant budget, a single opening of the holdout per idea,
+and every opening logged in a trial registry.
 
-## Contracts
+## Status (2026-12-21)
 
-### Bars
+| Package | State |
+|---|---|
+| `pm.data` | done: futures 1m with roll removal, perpetual bars and funding, tick trades -> 1m bars and flow (Bybit, Binance readers), trading-window masks |
+| `pm.validate` | done: purge + embargo by label end time, walk-forward (yearly), CPCV |
+| `pm.backtest` | done: next-bar fills, intrabar stops with gap fills, costs (fixed + bps), funding, window exits; reproduces the private hold-rule simulator trade for trade on NQ and CL |
+| `pm.stats` | done: Sharpe with SE, PSR, deflated Sharpe, PBO (CSCV), block bootstrap, trial log |
+| `pm.features` | partial: `vol`; the older `pm.state` and `pm.targets` packages are still used and move here next |
+| `pm.live` | not started: paper/broker adapters with parity checks |
 
-Columns: `time, open, high, low, close, volume` (UTC). Index monotonic
-increasing. **Native timeframe is always 1m** (horizons counted in 1m bars).
-Symbol is a config parameter (research default `ES`); package code stays
-asset-agnostic. Local files under `data/` only — never commit paid caches.
+Removed: the alphabet-84 pipeline (config-driven training, cascade, Pine export, side-edge policy, CLI).
 
-### StateVar — alphabet-84
+## Next
 
-- Stable string `id`
-- `compute(bars) -> Series | DataFrame` aligned to bars index
-- Uses only information available at or before each \(t\) (incl. warmup NaNs)
-- Catalog:
-
-| Block | Count | Source |
-|-------|------:|--------|
-| A–E v1 | 30 | `V1_STATE_IDS` |
-| F wave-1 | 13 | Quanqora Core A subset (reimplemented) |
-| G wave-2 | 41 | **Reconstructed** KEEP/Expansion-C lineage (reimplemented) |
-| **Total** | **84** | `ALPHABET84_STATE_IDS` |
-
-**Provenance note:** the original alphabet-84 feature list was not present on
-any git tip / branch / store artifact when this handoff sync landed. Wave-2 is
-a best-effort reconstruction from Quanqora KEEP formulas (no package import).
-Confirm ids with the architect before freezing a bridge export.
-
-Legacy 43-id tip remains available as `LEGACY_43_STATE_IDS`.
-
-### TargetSpec
-
-**Primary:** `atr_barrier_first` with \(n=90\), \(\tau=4.5\):
-
-\[
-y_t \in \{\text{up first},\ \text{down first},\ \text{none}\}
-\]
-
-**Plan A binary side** (train / policy): drop `none`; map up→1, down→0;
-calibrate \(p=\widehat{P}(\text{up}\mid\text{move})\); edge \(=|p-0.5|\).
-
-**Cascade research heads (not live):**
-
-- `entry_quality` — clean decisive first-barrier path
-- `position_action` — early trail / hold / cut on barrier geometry
-
-Also registered: `atr_barrier_touch`; `ternary_displacement` (legacy).
-
-### Policy — `side_edge_q90`
-
-Trade only when \(|p-0.5| \ge\) empirical q90 of edge on the train/dev slice;
-threshold is then **frozen**. Direction = \(\mathrm{sign}(p-0.5)\).
-
-### Cascade train
-
-`python -m pm train-cascade --config configs/default.yaml`
-
-Builds `CascadeModel` (side + entry + position) with isotonic side calibration
-and a frozen `SideEdgeQ90Policy`. Entry/position stay research-only.
-
-### Predictor backends
-
-- Default: `HistGradientBoosting*` (`backend: hgb`)
-- Optional: LightGBM (`backend: lgbm`, extra `pm[lgbm]`)
-
-### Eval
-
-- Time-ordered holdout + purge/embargo for overlapping labels
-- Isotonic calibration fit on train-slice scores only
-
-## Live scaffold
-
-See [`docs/LIVE_SIDE_EDGE.md`](docs/LIVE_SIDE_EDGE.md) and
-`configs/live_lucid.yaml`. CrossTrade client refuses POST while paused.
-
-## Pine export (side consumption)
-
-TradingView cannot host HGB/LGBM. `pm.export.pine_side` fits a multinomial
-logistic twin (legacy ternary path). Prefer cascade + isotonic artifacts for
-research; Pine is optional visualization only — not OMS.
-
-## MlAlphaBundleV1 (Quanqora bridge)
-
-`pm.export.ml_alpha_bundle` writes a frozen JSON description of the calibrated
-`side_edge_q90` protocol (`n=90`, `τ=4.5`, alphabet-84, isotonic, q90
-threshold). `train-cascade` emits `ml_alpha_bundle_v1.json` beside policy
-metrics; CLI: `python -m pm export-alpha-bundle`. Quanqora consumes the file by
-artifact exchange — **no** package import. See
-[`docs/ML_ALPHA_BUNDLE.md`](docs/ML_ALPHA_BUNDLE.md).
-
-## Explicitly out of scope
-
-- Quanqora fill contracts / passports / package import
-- Committing secrets or market data dumps
-- Live CrossTrade until independent bar feed + dry-run parity
-- Treating cascade entry/position as live policy
+1. Move `pm.state` / `pm.targets` into `pm.features` / `pm.labels` with a feature registry and causality tests.
+2. Live adapters (paper first) built on `pm.backtest` semantics, with daily parity against the backtest.

@@ -7,11 +7,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from pm.bars import make_synthetic_ohlcv
-from pm.pipeline import describe_readiness, load_config, run_scaffold
+from pm.data.bars import make_synthetic_ohlcv
 from pm.state.catalog import DEFAULT_STATE_IDS, V1_STATE_IDS
 from pm.state.registry import build_state_matrix, get_state_var, list_state_ids
-from pm.vol import atr
+from pm.features.vol import atr
 
 
 def test_default_catalog_registered():
@@ -61,14 +60,3 @@ def test_close_pos_flat_bar():
     assert pos.iloc[i] == pytest.approx(0.5)
 
 
-def test_pipeline_default_states():
-    root = Path(__file__).resolve().parents[1]
-    cfg = load_config(root / "configs" / "default.yaml")
-    status = describe_readiness(cfg)
-    assert status["state_ids"] == list(DEFAULT_STATE_IDS)
-    assert status["ready_for_train"] is True
-
-    bars = make_synthetic_ohlcv(n=400, seed=14)
-    out = run_scaffold(cfg, bars=bars)
-    assert list(out["X"].columns) == list(DEFAULT_STATE_IDS)
-    assert out["y"] is not None

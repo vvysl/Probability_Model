@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 from numpy.lib.stride_tricks import sliding_window_view
 
-from pm.vol import atr
+from pm.features.vol import atr
 
 # Locked handoff protocol defaults (n=90, τ=4.5). Legacy n=30/τ=2 callers
 # must pass explicit kwargs.

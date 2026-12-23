@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import pandas as pd
 
-from pm.vol import ATR_PERIODS, atr
+from pm.features.vol import ATR_PERIODS, atr
 
 
 class AtrScale:

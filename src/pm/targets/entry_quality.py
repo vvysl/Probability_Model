@@ -20,7 +20,7 @@ from pm.targets.atr_barrier import (
     DEFAULT_BARRIER_TAU,
     DEFAULT_HORIZON,
 )
-from pm.vol import atr
+from pm.features.vol import atr
 
 
 class EntryQualityTarget:
